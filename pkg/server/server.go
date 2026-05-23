@@ -16,7 +16,9 @@ type Server struct {
 	http   *http.Server
 }
 
-func New(logger *log.Logger) *Server {
+const PORT = "7540"
+
+func New(logger *log.Logger) (*Server, func()) {
 	dbFile := os.Getenv("TODO_DBFILE")
 	if dbFile == "" {
 		dbFile = "scheduler.db"
@@ -31,7 +33,7 @@ func New(logger *log.Logger) *Server {
 	webDir := "./web"
 	port := os.Getenv("TODO_PORT")
 	if port == "" {
-		port = "7540"
+		port = PORT
 	}
 
 	api.Init(r)
@@ -48,16 +50,24 @@ func New(logger *log.Logger) *Server {
 		IdleTimeout:  15 * time.Second,
 	}
 
+	closer := func() {
+		if err := db.DB.Close(); err != nil {
+			logger.Printf("Error closing database: %v", err)
+		} else {
+			logger.Println("Database connection closed")
+		}
+	}
+
 	return &Server{
 		logger: logger,
 		http:   httpServer,
-	}
+	}, closer
 }
 
 func (s *Server) Start() error {
 	port := os.Getenv("TODO_PORT")
 	if port == "" {
-		port = "7540"
+		port = PORT
 	}
 	s.logger.Printf("Server is starting on :%s\n", port)
 

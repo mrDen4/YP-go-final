@@ -33,11 +33,13 @@ func Init(dbFile string) error {
 	if err != nil {
 		_, err = DB.Exec(schema)
 		if err != nil {
+			DB.Close()
 			return err
 		}
 	}
 
 	if err = DB.Ping(); err != nil {
+		DB.Close()
 		return err
 	}
 

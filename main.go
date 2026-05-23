@@ -9,7 +9,11 @@ import (
 
 func main() {
 	logger := log.New(os.Stdout, "[server] ", log.LstdFlags)
-	srv := server.New(logger)
+	srv, closer := server.New(logger)
 
-	srv.Start()
+	defer closer()
+
+	if err := srv.Start(); err != nil {
+		logger.Fatalf("Server error: %v", err)
+	}
 }
